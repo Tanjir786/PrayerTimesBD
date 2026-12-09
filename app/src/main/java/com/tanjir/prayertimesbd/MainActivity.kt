@@ -3,11 +3,14 @@ package com.tanjir.prayertimesbd
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -15,14 +18,22 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,17 +59,38 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.*
 import kotlinx.coroutines.delay
 
-private val Teal = Color(0xFF004D52)
-private val DeepTeal = Color(0xFF00464B)
+// Mockup palette: deep emerald, gold and amber on dark teal-green.
+private val BgBrush = Brush.verticalGradient(listOf(Color(0xFF076355), Color(0xFF044540), Color(0xFF02282B)))
+private val Card = Color(0xFF0B3B3E)
+private val Pill = Color(0xFF0E4A4A)
+private val Panel = Color(0xFF0B3B3E)
 private val Orange = Color(0xFFFF922E)
-private val Panel = Color(0xFF1D2A2D)
-private val Muted = Color(0xFFAAB7BA)
+private val Gold = Color(0xFFE9B558)
+private val Muted = Color(0xFFB9C8C4)
 private val White = Color(0xFFF7FAFA)
+private val Track = Color(0xFF0A3439)
+private val ActiveBar = Color(0xFF2FE6A7)
+private val ActiveBrush = Brush.horizontalGradient(listOf(Color(0xFF0F7A6B), Color(0xFF0A5A50)))
+
+// The device's own Bengali font (Noto Sans Bengali) renders all Bengali text;
+// the bundled Hind Siliguri files are kept aside for a future local build.
+private val BengaliFont = FontFamily.SansSerif
+
+private fun appTypography(): Typography {
+    val base = Typography()
+    fun TextStyle.b() = copy(fontFamily = BengaliFont)
+    return Typography(
+        displayLarge = base.displayLarge.b(), displayMedium = base.displayMedium.b(), displaySmall = base.displaySmall.b(),
+        headlineLarge = base.headlineLarge.b(), headlineMedium = base.headlineMedium.b(), headlineSmall = base.headlineSmall.b(),
+        titleLarge = base.titleLarge.b(), titleMedium = base.titleMedium.b(), titleSmall = base.titleSmall.b(),
+        bodyLarge = base.bodyLarge.b(), bodyMedium = base.bodyMedium.b(), bodySmall = base.bodySmall.b(),
+        labelLarge = base.labelLarge.b(), labelMedium = base.labelMedium.b(), labelSmall = base.labelSmall.b()
+    )
+}
 
 data class District(val name: String, val lat: Double, val lon: Double)
 data class Prayer(val name: String, val start: LocalTime, val end: LocalTime, val asrHanafi: LocalTime? = null)
@@ -91,7 +123,6 @@ val districts = listOf(
     District("ময়মনসিংহ",24.7471,90.4203), District("জামালপুর",24.9375,89.9378), District("শেরপুর",25.0205,90.0153), District("নেত্রকোনা",24.8700,90.7278)
 )
 
-private fun normalize(x: Double): Double = ((x % 360.0) + 360.0) % 360.0
 private fun sunPosition(day: Int): Pair<Double, Double> {
     val g = 2 * Math.PI / 365.0 * (day - 1)
     val decl = 0.006918 - 0.399912*cos(g) + 0.070257*sin(g) - 0.006758*cos(2*g) + 0.000907*sin(2*g) - 0.002697*cos(3*g) + 0.00148*sin(3*g)
@@ -129,7 +160,12 @@ fun calculate(d: District, date: LocalDate): List<Prayer> {
     )
 }
 private fun bnDigits(s: String): String = s.map { if (it in '0'..'9') ('০'.code + it.code - '0'.code).toChar() else it }.joinToString("")
-private fun fmt(t: LocalTime): String = bnDigits(t.format(DateTimeFormatter.ofPattern("HH:mm", Locale.US)))
+// 12-hour clock with AM/PM, Bengali digits.
+private fun fmt(t: LocalTime): String {
+    val suffix = if (t.hour < 12) "AM" else "PM"
+    val h12 = if (t.hour % 12 == 0) 12 else t.hour % 12
+    return bnDigits("$h12:${"%02d".format(t.minute)}") + " " + suffix
+}
 
 private fun bnWeekdayShort(d: LocalDate): String = when (d.dayOfWeek) {
     java.time.DayOfWeek.SATURDAY -> "শনি"
@@ -150,6 +186,57 @@ private fun hijriText(d: LocalDate): String {
 }
 private fun gregorianText(d: LocalDate): String =
     "${bnDigits(d.dayOfMonth.toString())} ${bnMonths[d.monthValue - 1]}, ${bnDigits(d.year.toString())}"
+
+private fun phaseIcon(name: String): Int = when (name) {
+    "আসর" -> R.drawable.ic_sunset
+    "মাগরিব" -> R.drawable.ic_sun_orange
+    "ইশা" -> R.drawable.ic_moon
+    else -> R.drawable.ic_sun
+}
+
+@Composable
+private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 40.dp, onClick: () -> Unit) {
+    Box(
+        Modifier.size(size).clip(CircleShape)
+            .background(if (on) Orange else Color.Transparent)
+            .then(if (on) Modifier else Modifier.border(1.2.dp, White.copy(alpha = 0.35f), CircleShape))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(Icons.Default.Notifications, null, tint = if (on) White else Muted, modifier = Modifier.size(size * 0.52f))
+    }
+}
+
+@Composable
+private fun CountdownRing(progress: Float, segName: String, running: Boolean, remaining: String) {
+    Box(Modifier.size(278.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 20.dp.toPx()
+            val inset = stroke / 2 + 8.dp.toPx()
+            val arcSize = Size(size.width - inset * 2, size.height - inset * 2)
+            val topLeft = Offset(inset, inset)
+            drawArc(color = Track, startAngle = -90f, sweepAngle = 360f, useCenter = false,
+                topLeft = topLeft, size = arcSize, style = Stroke(width = stroke))
+            drawArc(color = Orange.copy(alpha = 0.20f), startAngle = -90f, sweepAngle = 360f * progress, useCenter = false,
+                topLeft = topLeft, size = arcSize, style = Stroke(width = stroke + 15.dp.toPx(), cap = StrokeCap.Round))
+            drawArc(
+                brush = Brush.sweepGradient(
+                    listOf(Color(0xFFFFC53D), Color(0xFFFF8A2A), Color(0xFFFFC53D)),
+                    center = Offset(size.width / 2, size.height / 2)
+                ),
+                startAngle = -90f, sweepAngle = 360f * progress, useCenter = false,
+                topLeft = topLeft, size = arcSize, style = Stroke(width = stroke, cap = StrokeCap.Round)
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(R.drawable.ic_mosque_mark), null, Modifier.height(52.dp))
+            Spacer(Modifier.height(2.dp))
+            Text(segName, fontSize = 34.sp, color = White, fontWeight = FontWeight.Bold)
+            Text(if (running) "শেষ হতে বাকি" else "শুরু হতে বাকি", fontSize = 19.sp, color = Muted)
+            Text(bnDigits(remaining), fontSize = 37.sp, color = White, fontWeight = FontWeight.Bold)
+        }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -238,84 +325,162 @@ fun PrayerApp() {
         alarms = if (turningOn) alarms + p.name else alarms - p.name
     }
 
-    MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Teal, surface = Panel, onPrimary = White, onBackground = White, onSurface = White)) {
-        Column(Modifier.fillMaxSize().background(Teal).statusBarsPadding()) {
-            Column(Modifier.weight(0.49f).fillMaxWidth().padding(horizontal = 18.dp)) {
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.CalendarMonth, null, tint = White, modifier = Modifier.size(34.dp).clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true })
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(hijriText(date), fontSize = 22.sp, color = White)
-                        Text(gregorianText(date), fontSize = 21.sp, color = White)
+    MaterialTheme(
+        colorScheme = darkColorScheme(primary = Orange, background = Color(0xFF02282B), surface = Panel, onPrimary = White, onBackground = White, onSurface = White),
+        typography = appTypography()
+    ) {
+        Column(
+            Modifier.fillMaxSize().background(BgBrush).drawBehind {
+                // Gold arcs sweeping in from the bottom corners, like the mockup.
+                drawCircle(color = Gold.copy(alpha = 0.28f), radius = size.width * 0.52f,
+                    center = Offset(0f, size.height), style = Stroke(width = 1.6.dp.toPx()))
+                drawCircle(color = Gold.copy(alpha = 0.28f), radius = size.width * 0.52f,
+                    center = Offset(size.width, size.height), style = Stroke(width = 1.6.dp.toPx()))
+            }.statusBarsPadding()
+        ) {
+            // Header + ring + location pill, over the mosque skyline and lanterns.
+            Box(Modifier.fillMaxWidth()) {
+                Image(
+                    painterResource(R.drawable.ic_mosque_skyline), null,
+                    Modifier.fillMaxWidth().height(108.dp).align(Alignment.BottomCenter),
+                    contentScale = ContentScale.FillBounds, alpha = 0.55f
+                )
+                Image(
+                    painterResource(R.drawable.ic_lantern), null,
+                    Modifier.align(Alignment.TopStart).padding(start = 2.dp, top = 64.dp).height(94.dp)
+                )
+                Image(
+                    painterResource(R.drawable.ic_lantern), null,
+                    Modifier.align(Alignment.TopEnd).padding(end = 2.dp, top = 64.dp).height(94.dp)
+                )
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(46.dp).border(1.5.dp, White.copy(alpha = 0.85f), RoundedCornerShape(13.dp))
+                                .clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.CalendarMonth, null, tint = White, modifier = Modifier.size(25.dp))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(hijriText(date), fontSize = 21.sp, color = White, fontWeight = FontWeight.SemiBold)
+                            Text(gregorianText(date), fontSize = 19.sp, color = White)
+                        }
+                        IconButton(onClick = {
+                            val shareText = buildString {
+                                appendLine("নামাজের সময় — ${selected.name}")
+                                appendLine("${hijriText(date)} | ${gregorianText(date)}")
+                                prayers.forEach { appendLine("${it.name}: ${fmt(it.start)}") }
+                            }
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(intent, null))
+                        }) { Icon(Icons.Default.Share, null, tint = White, modifier = Modifier.size(28.dp)) }
+                        IconButton(onClick = { alarmsOpen = true }) { Icon(Icons.Default.Notifications, null, tint = White, modifier = Modifier.size(28.dp)) }
                     }
-                    IconButton(onClick = {
-                        val shareText = buildString {
-                            appendLine("নামাজের সময় — ${selected.name}")
-                            appendLine("${hijriText(date)} | ${gregorianText(date)}")
-                            prayers.forEach { appendLine("${it.name}: ${fmt(it.start)}") }
-                        }
-                        val intent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(intent, null))
-                    }) { Icon(Icons.Default.Share, null, tint = White, modifier = Modifier.size(30.dp)) }
-                    IconButton(onClick = { alarmsOpen = true }) { Icon(Icons.Default.Notifications, null, tint = White, modifier = Modifier.size(30.dp)) }
-                }
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(progress = { progress }, modifier = Modifier.size(250.dp), strokeWidth = 17.dp, color = Orange, trackColor = Color(0xFF315D58))
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(seg.name, fontSize = 32.sp, color = White, fontWeight = FontWeight.Medium)
-                        Text(if (seg.running) "শেষ হতে বাকি" else "শুরু হতে বাকি", fontSize = 20.sp, color = White)
-                        Text(bnDigits(remaining), fontSize = 34.sp, color = White, fontWeight = FontWeight.SemiBold)
+                    Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) {
+                        CountdownRing(progress, seg.name, seg.running, remaining)
                     }
-                }
-                Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Box {
-                        Row(Modifier.clip(RoundedCornerShape(28.dp)).background(Color(0xFF17666A)).clickable { picker = true }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.LocationOn, null, tint = White)
-                            Text(selected.name, color = White, fontSize = 18.sp, modifier = Modifier.padding(start = 6.dp))
-                            Text("⌄", color = White, fontSize = 18.sp, modifier = Modifier.padding(start = 8.dp))
-                        }
-                        DropdownMenu(expanded = picker, onDismissRequest = { picker = false }, modifier = Modifier.heightIn(max = 440.dp).background(Panel)) {
-                            districts.sortedBy { it.name }.forEach { d ->
-                                DropdownMenuItem(text = { Text(d.name, color = White) }, onClick = { selected = d; picker = false })
+                    // Location + sunrise/sunset pill.
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Pill)
+                            .padding(horizontal = 18.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box {
+                            Row(Modifier.clickable { picker = true }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.LocationOn, null, tint = White, modifier = Modifier.size(25.dp))
+                                Text(selected.name, color = White, fontSize = 19.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 6.dp))
+                                Text("⌄", color = White, fontSize = 18.sp, modifier = Modifier.padding(start = 7.dp))
+                            }
+                            DropdownMenu(expanded = picker, onDismissRequest = { picker = false }, modifier = Modifier.heightIn(max = 440.dp).background(Panel)) {
+                                districts.sortedBy { it.name }.forEach { d ->
+                                    DropdownMenuItem(text = { Text(d.name, color = White) }, onClick = { selected = d; picker = false })
+                                }
                             }
                         }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.clip(RoundedCornerShape(24.dp)).background(Color(0xFF17666A)).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                        Text("☀ সূর্যোদয়: ${fmt(prayers[0].end)}", fontSize = 15.sp, color = White)
-                        Text("☼ সূর্যাস্ত: ${fmt(prayers[3].start)}", fontSize = 15.sp, color = White)
+                        Spacer(Modifier.weight(1f))
+                        Box(Modifier.width(1.dp).height(38.dp).background(White.copy(alpha = 0.22f)))
+                        Spacer(Modifier.width(14.dp))
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Image(painterResource(R.drawable.ic_sun), null, Modifier.size(19.dp))
+                                Text("সূর্যোদয়: ${fmt(prayers[0].end)}", fontSize = 15.sp, color = White, modifier = Modifier.padding(start = 7.dp))
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
+                                Image(painterResource(R.drawable.ic_sunset), null, Modifier.size(19.dp))
+                                Text("সূর্যাস্ত: ${fmt(prayers[3].start)}", fontSize = 15.sp, color = White, modifier = Modifier.padding(start = 7.dp))
+                            }
+                        }
                     }
                 }
             }
-            Column(Modifier.weight(0.51f).fillMaxWidth().clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)).background(Panel)) {
-                LazyColumn(Modifier.weight(1f)) {
-                    items(prayers) { p ->
+            // Prayer list card.
+            Column(
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp)
+                    .clip(RoundedCornerShape(26.dp)).background(Card)
+            ) {
+                LazyColumn(contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)) {
+                    itemsIndexed(prayers) { index, p ->
                         val active = p.name == activeName
                         Row(
-                            Modifier.fillMaxWidth().background(if (active) Color(0xFF24433F) else Color.Transparent).clickable { toggleAlarm(p) }.padding(horizontal = 28.dp, vertical = 17.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                                .then(if (active) Modifier.background(ActiveBrush) else Modifier)
+                                .clickable { toggleAlarm(p) }
+                                .padding(start = 8.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(if (p.name == "ইশা") Icons.Default.NightsStay else Icons.Default.WbSunny, null, tint = if (active) White else Muted, modifier = Modifier.size(38.dp))
-                            Text(p.name, modifier = Modifier.weight(1f).padding(start = 22.dp), fontSize = 25.sp, color = if (active) White else Muted)
+                            if (active) {
+                                Box(Modifier.width(4.5.dp).height(44.dp).clip(RoundedCornerShape(4.dp)).background(ActiveBar))
+                            } else {
+                                Spacer(Modifier.width(4.5.dp))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(40.dp))
+                            Text(
+                                p.name, Modifier.weight(1f).padding(start = 15.dp), fontSize = 23.sp,
+                                color = if (active) White else White.copy(alpha = 0.88f), fontWeight = FontWeight.Medium
+                            )
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 20.sp, color = if (active) White else Muted)
+                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 18.sp, color = if (active) White else Muted)
                                 if (p.asrHanafi != null) Text("হানাফী শুরু: ${fmt(p.asrHanafi)}", fontSize = 13.sp, color = Orange)
-                                if (p.name in alarms) Text("অ্যালার্ম চালু", fontSize = 12.sp, color = Orange)
                             }
-                            Spacer(Modifier.width(18.dp))
-                            Box(Modifier.size(30.dp).clip(CircleShape).background(if (p.name in alarms) Orange else Color.Transparent).then(Modifier.padding(1.dp)).clip(CircleShape).background(if (p.name in alarms) Orange else Panel), contentAlignment = Alignment.Center) {
-                                Text(if (p.name in alarms) "✓" else "○", color = if (p.name in alarms) White else Muted, fontSize = 22.sp)
-                            }
+                            Spacer(Modifier.width(13.dp))
+                            BellToggle(on = p.name in alarms) { toggleAlarm(p) }
                         }
-                        HorizontalDivider(color = Color(0xFF263538), thickness = 1.dp)
+                        if (!active && index < prayers.lastIndex) {
+                            HorizontalDivider(
+                                color = White.copy(alpha = 0.06f), thickness = 1.dp,
+                                modifier = Modifier.padding(start = 70.dp, end = 12.dp)
+                            )
+                        }
                     }
                 }
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().height(72.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-                    TextButton(onClick = { alarmsOpen = true }) { Icon(Icons.Default.Notifications, null, tint = White); Spacer(Modifier.width(8.dp)); Text("অ্যালার্ম", color = White, fontSize = 18.sp) }
-                    VerticalDivider(Modifier.height(36.dp), color = Muted)
-                    TextButton(onClick = { viewMonth = java.time.YearMonth.from(date); calendarOpen = true }) { Icon(Icons.Default.CalendarMonth, null, tint = White); Spacer(Modifier.width(8.dp)); Text("ক্যালেন্ডার", color = White, fontSize = 18.sp) }
+            }
+            // Bottom floating pill: alarms | calendar.
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding()
+                    .clip(RoundedCornerShape(50)).background(Pill).padding(vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    Modifier.weight(1f).clickable { alarmsOpen = true }.padding(vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.Notifications, null, tint = White, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Text("অ্যালার্ম", color = White, fontSize = 19.sp)
+                }
+                Box(Modifier.width(1.dp).height(34.dp).background(White.copy(alpha = 0.22f)))
+                Row(
+                    Modifier.weight(1f).clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true }.padding(vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.CalendarMonth, null, tint = White, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(9.dp))
+                    Text("ক্যালেন্ডার", color = White, fontSize = 19.sp)
                 }
             }
         }
@@ -331,15 +496,13 @@ fun PrayerApp() {
                         Spacer(Modifier.height(10.dp))
                         todayPrayers.forEach { p ->
                             Row(
-                                Modifier.fillMaxWidth().clickable { toggleAlarm(p) }.padding(vertical = 9.dp),
+                                Modifier.fillMaxWidth().clickable { toggleAlarm(p) }.padding(vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(p.name, Modifier.weight(1f), color = White, fontSize = 19.sp)
-                                Text(fmt(p.start), color = Muted, fontSize = 17.sp)
-                                Spacer(Modifier.width(14.dp))
-                                Box(Modifier.size(30.dp).clip(CircleShape).background(if (p.name in alarms) Orange else Color.Transparent), contentAlignment = Alignment.Center) {
-                                    Text(if (p.name in alarms) "✓" else "○", color = if (p.name in alarms) White else Muted, fontSize = 22.sp)
-                                }
+                                Text(fmt(p.start), color = Muted, fontSize = 16.sp)
+                                Spacer(Modifier.width(13.dp))
+                                BellToggle(on = p.name in alarms, size = 36.dp) { toggleAlarm(p) }
                             }
                         }
                     }

@@ -3,35 +3,82 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Crescent finial (orange) -->
+    <!-- Gold arch -->
     <path
-        android:fillColor="#FF922E"
-        android:pathData="M54,15 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M57.5,17.2 a6.8,6.8 0 1,0 0,13.6 a6.8,6.8 0 1,0 0,-13.6 Z"
-        android:fillType="evenOdd" />
-    <!-- Finial stem -->
+        android:pathData="M27,90 L27,47 C27,33 39,27 54,14 C69,27 81,33 81,47 L81,90"
+        android:strokeColor="#E9B558"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <!-- Crescent -->
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M53.2,31 L54.8,31 L54.8,39 L53.2,39 Z" />
+        android:fillColor="#F0C75E"
+        android:fillType="evenOdd"
+        android:pathData="M54,25 a8,8 0 1,0 0.01,0 Z M57.8,27.5 a6.2,6.2 0 1,0 0.01,0 Z" />
+    <!-- Stars -->
+    <path
+        android:fillColor="#F5D67A"
+        android:pathData="M39,34.5 L40.1,37.4 L43,38.5 L40.1,39.6 L39,42.5 L37.9,39.6 L35,38.5 L37.9,37.4 Z" />
+    <path
+        android:fillColor="#F5D67A"
+        android:pathData="M69,39.6 L69.8,41.6 L71.8,42.4 L69.8,43.2 L69,45.2 L68.2,43.2 L66.2,42.4 L68.2,41.6 Z" />
+    <!-- Clock ticks -->
+    <path
+        android:pathData="M62.7,50 L60.9,51 M62.7,60 L60.9,59 M54,65 L54,62.5 M45.3,60 L47.1,59 M45.3,50 L47.1,51"
+        android:strokeColor="#F5D67A"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+    <!-- Clock hands -->
+    <path
+        android:pathData="M54,55 L54,46.5 M54,55 L61.5,51.5"
+        android:strokeColor="#F5D67A"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#F5D67A"
+        android:pathData="M54,55 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+    <!-- Mosque finial crescent -->
+    <path
+        android:fillColor="#F0C75E"
+        android:fillType="evenOdd"
+        android:pathData="M54,63.1 a2.4,2.4 0 1,0 0.01,0 Z M55.1,63.8 a1.8,1.8 0 1,0 0.01,0 Z" />
     <!-- Dome -->
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M54,38 C60,48 70,54 70,68 L70,72 L38,72 L38,68 C38,54 48,48 54,38 Z" />
-    <!-- Left minaret -->
+        android:fillColor="#86D3BE"
+        android:pathData="M54,69 C58.5,75 64,77.5 64,84 L64,86 L44,86 L44,84 C44,77.5 49.5,75 54,69 Z" />
+    <!-- Minarets -->
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M26,52 C26,47.5 32,47.5 32,52 Z" />
+        android:fillColor="#86D3BE"
+        android:pathData="M33.5,72 C33.5,68.8 38.5,68.8 38.5,72 Z" />
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M27,52 L31,52 L31,78 L27,78 Z" />
-    <!-- Right minaret -->
+        android:fillColor="#86D3BE"
+        android:pathData="M34.8,72 L37.2,72 L37.2,86 L34.8,86 Z" />
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M76,52 C76,47.5 82,47.5 82,52 Z" />
+        android:fillColor="#86D3BE"
+        android:pathData="M69.5,72 C69.5,68.8 74.5,68.8 74.5,72 Z" />
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M77,52 L81,52 L81,78 L77,78 Z" />
+        android:fillColor="#86D3BE"
+        android:pathData="M70.8,72 L73.2,72 L73.2,86 L70.8,86 Z" />
+    <!-- Minaret windows -->
+    <path
+        android:fillColor="#F5D67A"
+        android:pathData="M35.5,76 L36.5,76 L36.5,79.5 L35.5,79.5 Z" />
+    <path
+        android:fillColor="#F5D67A"
+        android:pathData="M71.5,76 L72.5,76 L72.5,79.5 L71.5,79.5 Z" />
     <!-- Base -->
     <path
-        android:fillColor="#F7FAFA"
-        android:pathData="M30,72 L78,72 L78,78 L30,78 Z" />
+        android:fillColor="#86D3BE"
+        android:pathData="M36,86 L72,86 L72,88.5 L36,88.5 Z" />
+    <!-- Open book -->
+    <path
+        android:pathData="M16,90 C30,81 44,82.5 54,91 C64,82.5 78,81 92,90"
+        android:strokeColor="#E9B558"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M22,94.5 C33,87.5 45,88.5 54,95.5 C63,88.5 75,87.5 86,94.5"
+        android:strokeColor="#C98F2D"
+        android:strokeAlpha="0.8"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
 </vector>

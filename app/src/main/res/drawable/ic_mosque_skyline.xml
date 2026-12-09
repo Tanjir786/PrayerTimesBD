@@ -1,0 +1,57 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="100dp"
+    android:viewportWidth="360"
+    android:viewportHeight="100">
+    <!-- Ground -->
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M0,84 L360,84 L360,100 L0,100 Z" />
+    <!-- Central dome -->
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M146,84 C146,63 163,57 180,42 C197,57 214,63 214,84 Z" />
+    <path
+        android:pathData="M180,42 L180,32"
+        android:strokeColor="#02333A"
+        android:strokeAlpha="0.8"
+        android:strokeWidth="3" />
+    <!-- Side domes -->
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M64,84 C64,69 77,65 90,54 C103,65 116,69 116,84 Z" />
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M244,84 C244,69 257,65 270,54 C283,65 296,69 296,84 Z" />
+    <!-- Small domes -->
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M12,84 C12,73 21,70 30,62 C39,70 48,73 48,84 Z" />
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M312,84 C312,73 321,70 330,62 C339,70 348,73 348,84 Z" />
+    <!-- Inner minarets -->
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M124,84 L132,84 L132,38 L124,38 Z M121,38 C121,30 135,30 135,38 Z M122,50 L134,50 L134,54 L122,54 Z" />
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M228,84 L236,84 L236,38 L228,38 Z M225,38 C225,30 239,30 239,38 Z M226,50 L238,50 L238,54 L226,54 Z" />
+    <!-- Far minarets -->
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M49,84 L56,84 L56,46 L49,46 Z M46.5,46 C46.5,39 58.5,39 58.5,46 Z" />
+    <path
+        android:fillColor="#02333A"
+        android:fillAlpha="0.8"
+        android:pathData="M304,84 L311,84 L311,46 L304,46 Z M301.5,46 C301.5,39 313.5,39 313.5,46 Z" />
+</vector>

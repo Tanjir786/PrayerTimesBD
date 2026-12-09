@@ -1,0 +1,14 @@
+Starting a Gradle Daemon, 1 busy Daemon could not be reused, use --status for details
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A new daemon was started but could not be connected to: pid=DaemonInfo{pid=7584, address=[89189486-008d-45f0-bda8-9dc25585c2de port:33095, addresses:[/127.0.0.1]], state=Busy, lastBusy=1796802462956, context=DefaultDaemonContext[uid=0fc7e05f-c0a7-4f7a-b51d-2d08b076d9aa,javaHome=/home/hatch/workspace/tools/jdk17,javaVersion=17,daemonRegistryDir=/home/hatch/workspace/folio-build/tools/gradle-home/daemon,pid=7584,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=--add-opens=java.base/java.util=ALL-UNNAMED,--add-opens=java.base/java.lang=ALL-UNNAMED,--add-opens=java.base/java.lang.invoke=ALL-UNNAMED,--add-opens=java.prefs/java.util.prefs=ALL-UNNAMED,--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED,--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED,--add-opens=java.base/java.nio.charset=ALL-UNNAMED,--add-opens=java.base/java.net=ALL-UNNAMED,--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED,-Xmx1100m,-Dfile.encoding=UTF-8,-Duser.country=US,-Duser.language=en,-Duser.variant]}, address= [89189486-008d-45f0-bda8-9dc25585c2de port:33095, addresses:[/127.0.0.1]].
+
+* Try:
+> For more information, please refer to https://docs.gradle.org/8.9/userguide/troubleshooting.html#network_connection in the Gradle documentation.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+BUILD_EXIT=1
