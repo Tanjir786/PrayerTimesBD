@@ -4,6 +4,20 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
+    signingConfigs {
+        create("release") {
+            storeFile = file("../prayertimes-release.keystore")
+            storePassword = project.findProperty("PRAYER_STORE_PASSWORD") as String?
+            keyAlias = project.findProperty("PRAYER_KEY_ALIAS") as String?
+            keyPassword = project.findProperty("PRAYER_KEY_PASSWORD") as String?
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
+    }
 compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -14,8 +28,8 @@ compileOptions {
         applicationId = "com.tanjir.prayertimesbd"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
     buildFeatures { compose = true }
 }

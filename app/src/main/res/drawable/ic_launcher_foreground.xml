@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crescent finial (orange) -->
+    <path
+        android:fillColor="#FF922E"
+        android:pathData="M54,15 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M57.5,17.2 a6.8,6.8 0 1,0 0,13.6 a6.8,6.8 0 1,0 0,-13.6 Z"
+        android:fillType="evenOdd" />
+    <!-- Finial stem -->
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M53.2,31 L54.8,31 L54.8,39 L53.2,39 Z" />
+    <!-- Dome -->
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M54,38 C60,48 70,54 70,68 L70,72 L38,72 L38,68 C38,54 48,48 54,38 Z" />
+    <!-- Left minaret -->
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M26,52 C26,47.5 32,47.5 32,52 Z" />
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M27,52 L31,52 L31,78 L27,78 Z" />
+    <!-- Right minaret -->
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M76,52 C76,47.5 82,47.5 82,52 Z" />
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M77,52 L81,52 L81,78 L77,78 Z" />
+    <!-- Base -->
+    <path
+        android:fillColor="#F7FAFA"
+        android:pathData="M30,72 L78,72 L78,78 L30,78 Z" />
+</vector>
