@@ -4,15 +4,6 @@
     android:viewportWidth="108"
     android:viewportHeight="84">
     <group android:translateY="-13">
-        <!-- Crescent finial -->
-        <path
-            android:fillColor="#F2E7C9"
-            android:pathData="M54,15 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M57.5,17.2 a6.8,6.8 0 1,0 0,13.6 a6.8,6.8 0 1,0 0,-13.6 Z"
-            android:fillType="evenOdd" />
-        <!-- Finial stem -->
-        <path
-            android:fillColor="#7FCDBB"
-            android:pathData="M53.2,31 L54.8,31 L54.8,39 L53.2,39 Z" />
         <!-- Dome -->
         <path
             android:fillColor="#7FCDBB"

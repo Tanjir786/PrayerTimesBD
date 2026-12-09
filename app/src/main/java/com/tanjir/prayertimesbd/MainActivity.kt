@@ -195,7 +195,7 @@ private fun phaseIcon(name: String): Int = when (name) {
 }
 
 @Composable
-private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 40.dp, onClick: () -> Unit) {
+private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 36.dp, onClick: () -> Unit) {
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(if (on) Orange else Color.Transparent)
@@ -209,7 +209,7 @@ private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 40.dp, o
 
 @Composable
 private fun CountdownRing(progress: Float, segName: String, running: Boolean, remaining: String) {
-    Box(Modifier.size(278.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(250.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 20.dp.toPx()
             val inset = stroke / 2 + 8.dp.toPx()
@@ -229,7 +229,7 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.ic_mosque_mark), null, Modifier.height(52.dp))
+            Image(painterResource(R.drawable.ic_mosque_mark), null, Modifier.height(58.dp))
             Spacer(Modifier.height(2.dp))
             Text(segName, fontSize = 34.sp, color = White, fontWeight = FontWeight.Bold)
             Text(if (running) "শেষ হতে বাকি" else "শুরু হতে বাকি", fontSize = 19.sp, color = Muted)
@@ -354,7 +354,7 @@ fun PrayerApp() {
                     Modifier.align(Alignment.TopEnd).padding(end = 2.dp, top = 64.dp).height(94.dp)
                 )
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(46.dp).border(1.5.dp, White.copy(alpha = 0.85f), RoundedCornerShape(13.dp))
                                 .clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true },
@@ -386,7 +386,7 @@ fun PrayerApp() {
                     // Location + sunrise/sunset pill.
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Pill)
-                            .padding(horizontal = 18.dp, vertical = 11.dp),
+                            .padding(horizontal = 18.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box {
@@ -406,11 +406,11 @@ fun PrayerApp() {
                         Spacer(Modifier.width(14.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Image(painterResource(R.drawable.ic_sun), null, Modifier.size(19.dp))
+                                Image(painterResource(R.drawable.ic_sun), null, Modifier.size(21.dp))
                                 Text("সূর্যোদয়: ${fmt(prayers[0].end)}", fontSize = 15.sp, color = White, modifier = Modifier.padding(start = 7.dp))
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
-                                Image(painterResource(R.drawable.ic_sunset), null, Modifier.size(19.dp))
+                                Image(painterResource(R.drawable.ic_sunset), null, Modifier.size(21.dp))
                                 Text("সূর্যাস্ত: ${fmt(prayers[3].start)}", fontSize = 15.sp, color = White, modifier = Modifier.padding(start = 7.dp))
                             }
                         }
@@ -419,7 +419,7 @@ fun PrayerApp() {
             }
             // Prayer list card.
             Column(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp)
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp)
                     .clip(RoundedCornerShape(26.dp)).background(Card)
             ) {
                 LazyColumn(contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)) {
@@ -429,7 +429,7 @@ fun PrayerApp() {
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                                 .then(if (active) Modifier.background(ActiveBrush) else Modifier)
                                 .clickable { toggleAlarm(p) }
-                                .padding(start = 8.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                                .padding(start = 8.dp, end = 12.dp, top = 9.dp, bottom = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (active) {
@@ -438,13 +438,13 @@ fun PrayerApp() {
                                 Spacer(Modifier.width(4.5.dp))
                             }
                             Spacer(Modifier.width(10.dp))
-                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(40.dp))
+                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(34.dp))
                             Text(
-                                p.name, Modifier.weight(1f).padding(start = 15.dp), fontSize = 23.sp,
+                                p.name, Modifier.weight(1f).padding(start = 15.dp), fontSize = 20.sp,
                                 color = if (active) White else White.copy(alpha = 0.88f), fontWeight = FontWeight.Medium
                             )
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 18.sp, color = if (active) White else Muted)
+                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 15.5.sp, color = if (active) White else Muted)
                                 if (p.asrHanafi != null) Text("হানাফী শুরু: ${fmt(p.asrHanafi)}", fontSize = 13.sp, color = Orange)
                             }
                             Spacer(Modifier.width(13.dp))
