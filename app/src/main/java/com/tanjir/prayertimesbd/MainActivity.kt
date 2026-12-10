@@ -233,12 +233,12 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
                 topLeft = topLeft, size = arcSize, style = Stroke(width = stroke, cap = StrokeCap.Round)
             )
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.ic_mosque_mark), null, Modifier.height(58.dp))
+        Column(Modifier.padding(bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(painterResource(R.drawable.ic_mosque_mark), null, Modifier.height(42.dp))
             Spacer(Modifier.height(2.dp))
-            Text(segName, fontSize = 34.sp, color = White, fontWeight = FontWeight.Bold)
-            Text(if (running) "শেষ হতে বাকি" else "শুরু হতে বাকি", fontSize = 19.sp, color = Muted)
-            Text(bnDigits(remaining), fontSize = 37.sp, color = White, fontWeight = FontWeight.Bold)
+            Text(segName, fontSize = 31.sp, color = White, fontWeight = FontWeight.Bold)
+            Text(if (running) "শেষ হতে বাকি" else "শুরু হতে বাকি", fontSize = 16.sp, color = Muted)
+            Text(bnDigits(remaining), fontSize = 31.sp, color = White, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -427,14 +427,14 @@ fun PrayerApp() {
                 Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp)
                     .clip(RoundedCornerShape(26.dp)).background(Card)
             ) {
-                LazyColumn(contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)) {
-                    itemsIndexed(prayers) { index, p ->
+                Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 10.dp)) {
+                    prayers.forEachIndexed { index, p ->
                         val active = p.name == activeName
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp))
                                 .then(if (active) Modifier.background(ActiveBrush) else Modifier)
                                 .clickable { toggleAlarm(p) }
-                                .padding(start = 6.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
+                                .padding(start = 6.dp, end = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (active) {
@@ -443,13 +443,13 @@ fun PrayerApp() {
                                 Spacer(Modifier.width(4.5.dp))
                             }
                             Spacer(Modifier.width(10.dp))
-                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(30.dp))
+                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(32.dp))
                             Text(
-                                p.name, Modifier.weight(1f).padding(start = 10.dp), fontSize = 19.sp, maxLines = 1, softWrap = false,
+                                p.name, Modifier.weight(1f).padding(start = 10.dp), fontSize = 20.sp, maxLines = 1, softWrap = false,
                                 color = if (active) White else White.copy(alpha = 0.88f), fontWeight = FontWeight.Medium
                             )
-                            Column(Modifier.width(148.dp), horizontalAlignment = Alignment.End) {
-                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 14.5.sp, maxLines = 1, softWrap = false, color = if (active) White else Muted)
+                            Column(Modifier.width(152.dp), horizontalAlignment = Alignment.End) {
+                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 15.5.sp, maxLines = 1, softWrap = false, color = if (active) White else Muted)
                             }
                             Spacer(Modifier.width(10.dp))
                             BellToggle(on = p.name in alarms) { toggleAlarm(p) }
