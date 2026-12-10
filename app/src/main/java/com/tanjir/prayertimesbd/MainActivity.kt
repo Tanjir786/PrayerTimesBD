@@ -153,8 +153,8 @@ fun calculate(d: District, date: LocalDate): List<Prayer> {
     val dhuhr = noon + 3.0
     return listOf(
         Prayer("ফজর", timeFromMinutes(fajr), timeFromMinutes(sunrise)),
-        Prayer("যুহর", timeFromMinutes(dhuhr), timeFromMinutes(asr)),
-        Prayer("আসর", timeFromMinutes(asr), timeFromMinutes(sunset), timeFromMinutes(asrHanafi)),
+        Prayer("যুহর", timeFromMinutes(dhuhr), timeFromMinutes(asrHanafi)),
+        Prayer("আসর", timeFromMinutes(asrHanafi), timeFromMinutes(sunset)),
         Prayer("মাগরিব", timeFromMinutes(sunset), timeFromMinutes(isha)),
         Prayer("ইশা", timeFromMinutes(isha), timeFromMinutes(fajr + 1440.0))
     )
@@ -195,7 +195,7 @@ private fun phaseIcon(name: String): Int = when (name) {
 }
 
 @Composable
-private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 36.dp, onClick: () -> Unit) {
+private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 34.dp, onClick: () -> Unit) {
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(if (on) Orange else Color.Transparent)
@@ -336,7 +336,7 @@ fun PrayerApp() {
                     center = Offset(0f, size.height), style = Stroke(width = 1.6.dp.toPx()))
                 drawCircle(color = Gold.copy(alpha = 0.28f), radius = size.width * 0.52f,
                     center = Offset(size.width, size.height), style = Stroke(width = 1.6.dp.toPx()))
-            }.statusBarsPadding()
+            }.statusBarsPadding().padding(top = 22.dp)
         ) {
             // Header + ring + location pill, over the mosque skyline and lanterns.
             Box(Modifier.fillMaxWidth()) {
@@ -429,7 +429,7 @@ fun PrayerApp() {
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                                 .then(if (active) Modifier.background(ActiveBrush) else Modifier)
                                 .clickable { toggleAlarm(p) }
-                                .padding(start = 8.dp, end = 12.dp, top = 9.dp, bottom = 9.dp),
+                                .padding(start = 6.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             if (active) {
@@ -438,16 +438,15 @@ fun PrayerApp() {
                                 Spacer(Modifier.width(4.5.dp))
                             }
                             Spacer(Modifier.width(10.dp))
-                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(34.dp))
+                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(30.dp))
                             Text(
-                                p.name, Modifier.weight(1f).padding(start = 15.dp), fontSize = 20.sp,
+                                p.name, Modifier.weight(1f).padding(start = 10.dp), fontSize = 19.sp, maxLines = 1, softWrap = false,
                                 color = if (active) White else White.copy(alpha = 0.88f), fontWeight = FontWeight.Medium
                             )
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 15.5.sp, color = if (active) White else Muted)
-                                if (p.asrHanafi != null) Text("হানাফী শুরু: ${fmt(p.asrHanafi)}", fontSize = 13.sp, color = Orange)
+                            Column(Modifier.width(148.dp), horizontalAlignment = Alignment.End) {
+                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 14.5.sp, maxLines = 1, softWrap = false, color = if (active) White else Muted)
                             }
-                            Spacer(Modifier.width(13.dp))
+                            Spacer(Modifier.width(10.dp))
                             BellToggle(on = p.name in alarms) { toggleAlarm(p) }
                         }
                         if (!active && index < prayers.lastIndex) {
@@ -501,7 +500,7 @@ fun PrayerApp() {
                             ) {
                                 Text(p.name, Modifier.weight(1f), color = White, fontSize = 19.sp)
                                 Text(fmt(p.start), color = Muted, fontSize = 16.sp)
-                                Spacer(Modifier.width(13.dp))
+                                Spacer(Modifier.width(10.dp))
                                 BellToggle(on = p.name in alarms, size = 36.dp) { toggleAlarm(p) }
                             }
                         }
