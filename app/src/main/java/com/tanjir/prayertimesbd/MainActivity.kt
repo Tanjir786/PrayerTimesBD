@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,9 +77,13 @@ private val Track = Color(0xFF0A3439)
 private val ActiveBar = Color(0xFF2FE6A7)
 private val ActiveBrush = Brush.horizontalGradient(listOf(Color(0xFF0F7A6B), Color(0xFF0A5A50)))
 
-// The device's own Bengali font (Noto Sans Bengali) renders all Bengali text;
-// the bundled Hind Siliguri files are kept aside for a future local build.
-private val BengaliFont = FontFamily.SansSerif
+// Hind Siliguri, bundled in res/font (uploaded by the owner via GitHub web).
+private val BengaliFont = FontFamily(
+    Font(R.font.hind_siliguri_regular, FontWeight.Normal),
+    Font(R.font.hind_siliguri_medium, FontWeight.Medium),
+    Font(R.font.hind_siliguri_semibold, FontWeight.SemiBold),
+    Font(R.font.hind_siliguri_bold, FontWeight.Bold)
+)
 
 private fun appTypography(): Typography {
     val base = Typography()
