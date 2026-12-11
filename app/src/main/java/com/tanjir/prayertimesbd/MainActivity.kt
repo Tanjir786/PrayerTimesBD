@@ -77,12 +77,12 @@ private val Track = Color(0xFF0A3439)
 private val ActiveBar = Color(0xFF2FE6A7)
 private val ActiveBrush = Brush.horizontalGradient(listOf(Color(0xFF0F7A6B), Color(0xFF0A5A50)))
 
-// Hind Siliguri, bundled in res/font (uploaded by the owner via GitHub web).
+// Noto Sans Bengali, bundled in res/font (uploaded by the owner via GitHub web).
 private val BengaliFont = FontFamily(
-    Font(R.font.hind_siliguri_regular, FontWeight.Normal),
-    Font(R.font.hind_siliguri_medium, FontWeight.Medium),
-    Font(R.font.hind_siliguri_semibold, FontWeight.SemiBold),
-    Font(R.font.hind_siliguri_bold, FontWeight.Bold)
+    Font(R.font.noto_sans_bengali_regular, FontWeight.Normal),
+    Font(R.font.noto_sans_bengali_medium, FontWeight.Medium),
+    Font(R.font.noto_sans_bengali_semibold, FontWeight.SemiBold),
+    Font(R.font.noto_sans_bengali_bold, FontWeight.Bold)
 )
 
 private fun appTypography(): Typography {
