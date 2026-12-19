@@ -65,16 +65,19 @@ import kotlin.math.*
 import kotlinx.coroutines.delay
 
 // Mockup palette: deep emerald, gold and amber on dark teal-green.
-private val BgBrush = Brush.verticalGradient(listOf(Color(0xFF065A4C), Color(0xFF04403C), Color(0xFF02262A)))
-private val Card = Color(0xFF0B3B3E)
-private val Pill = Color(0xFF0E4A4A)
-private val Panel = Color(0xFF0B3B3E)
-private val Orange = Color(0xFFFF922E)
-private val Gold = Color(0xFFE9B558)
+// WAQT palette: Deep Teal #064A47, Dark Teal #032E32, Emerald #087A70,
+// Turquoise #18C9A5, Gold #F4B83F, Warm Ivory #F7E8B3.
+// Background stops from backgrounds/waqt-gradient.svg.
+private val BgBrush = Brush.verticalGradient(0f to Color(0xFF075F59), 0.55f to Color(0xFF064A47), 1f to Color(0xFF032E32))
+private val Card = Color(0xFF064A47)
+private val Pill = Color(0xFF064A47)
+private val Panel = Color(0xFF064A47)
+private val Orange = Color(0xFFF4B83F)
+private val Gold = Color(0xFFF4B83F)
 private val Muted = Color(0xFFB9C8C4)
 private val White = Color(0xFFF7FAFA)
-private val Track = Color(0xFF0C4149)
-private val ActiveBrush = Brush.horizontalGradient(listOf(Color(0xFF12836F), Color(0xFF0B6B5C)))
+private val Track = Color(0xFF45645A).copy(alpha = 0.45f)
+private val ActiveBrush = Brush.horizontalGradient(listOf(Color(0xFF087A70), Color(0xFF064A47)))
 
 // Noto Sans Bengali, bundled in res/font (uploaded by the owner via GitHub web).
 private val BengaliFont = FontFamily(
@@ -192,10 +195,11 @@ private fun gregorianText(d: LocalDate): String =
     "${bnDigits(d.dayOfMonth.toString())} ${bnMonths[d.monthValue - 1]}, ${bnDigits(d.year.toString())}"
 
 private fun phaseIcon(name: String): Int = when (name) {
-    "আসর" -> R.drawable.ic_sunset
-    "মাগরিব" -> R.drawable.ic_sun_orange
-    "ইশা" -> R.drawable.ic_moon
-    else -> R.drawable.ic_sun
+    "যুহর" -> R.drawable.waqt_dhuhr
+    "আসর" -> R.drawable.waqt_asr
+    "মাগরিব" -> R.drawable.waqt_maghrib
+    "ইশা" -> R.drawable.waqt_isha
+    else -> R.drawable.waqt_fajr
 }
 
 @Composable
@@ -207,7 +211,7 @@ private fun BellToggle(on: Boolean, size: androidx.compose.ui.unit.Dp = 36.dp, o
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Default.Notifications, null, tint = if (on) White else Muted, modifier = Modifier.size(size * 0.52f))
+        Icon(painterResource(R.drawable.waqt_bell), null, tint = if (on) White else Muted, modifier = Modifier.size(size * 0.52f))
     }
 }
 
@@ -225,7 +229,7 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
                 topLeft = topLeft, size = arcSize, style = Stroke(width = stroke + 12.dp.toPx(), cap = StrokeCap.Round))
             drawArc(
                 brush = Brush.sweepGradient(
-                    listOf(Color(0xFFFFC53D), Color(0xFFFF8A2A), Color(0xFFFFC53D)),
+                    listOf(Color(0xFFF4A02E), Color(0xFFFFC34A), Color(0xFFE88A26), Color(0xFFF4A02E)),
                     center = Offset(size.width / 2, size.height / 2)
                 ),
                 startAngle = -90f, sweepAngle = 360f * progress, useCenter = false,
@@ -233,7 +237,7 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
             )
         }
         Column(Modifier.padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(segName, fontSize = 34.sp, color = Color(0xFFFFE9BE), fontWeight = FontWeight.Bold)
+            Text(segName, fontSize = 34.sp, color = Color(0xFFF7E8B3), fontWeight = FontWeight.Bold)
             Text(if (running) "শেষ হতে বাকি" else "শুরু হতে বাকি", fontSize = 15.sp, color = White.copy(alpha = 0.75f))
             Text(bnDigits(remaining), fontSize = 37.sp, color = White, fontWeight = FontWeight.Bold)
         }
@@ -328,15 +332,20 @@ fun PrayerApp() {
     }
 
     MaterialTheme(
-        colorScheme = darkColorScheme(primary = Orange, background = Color(0xFF02282B), surface = Panel, onPrimary = White, onBackground = White, onSurface = White),
+        colorScheme = darkColorScheme(primary = Orange, background = Color(0xFF032E32), surface = Panel, onPrimary = White, onBackground = White, onSurface = White),
         typography = appTypography()
     ) {
+        Box(Modifier.fillMaxSize().background(BgBrush)) {
+        Image(
+            painterResource(R.drawable.waqt_pattern), null,
+            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.07f
+        )
         Column(
-            Modifier.fillMaxSize().background(BgBrush).drawBehind {
+            Modifier.fillMaxSize().drawBehind {
                 // Emerald glow behind the countdown ring, like the reference.
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF0E7A63).copy(alpha = 0.38f), Color.Transparent),
+                        colors = listOf(Color(0xFF0B897B).copy(alpha = 0.45f), Color.Transparent),
                         center = Offset(size.width / 2, size.height * 0.30f),
                         radius = size.width * 0.78f
                     ),
@@ -357,17 +366,17 @@ fun PrayerApp() {
             // Header + ring + location pill, over the mosque skyline and lanterns.
             Box(Modifier.fillMaxWidth()) {
                 Image(
-                    painterResource(R.drawable.ic_mosque_skyline), null,
-                    Modifier.fillMaxWidth().height(148.dp).align(Alignment.BottomCenter),
-                    contentScale = ContentScale.FillBounds, alpha = 0.9f
+                    painterResource(R.drawable.waqt_mosque_silhouette), null,
+                    Modifier.fillMaxWidth().aspectRatio(1200f / 420f).align(Alignment.BottomCenter),
+                    contentScale = ContentScale.FillWidth
                 )
                 Image(
-                    painterResource(R.drawable.ic_lantern), null,
-                    Modifier.align(Alignment.TopStart).padding(start = 0.dp, top = 8.dp).height(104.dp)
+                    painterResource(R.drawable.waqt_lantern), null,
+                    Modifier.align(Alignment.TopStart).padding(start = 6.dp).height(110.dp).aspectRatio(180f / 320f)
                 )
                 Image(
-                    painterResource(R.drawable.ic_lantern), null,
-                    Modifier.align(Alignment.TopEnd).padding(end = 0.dp, top = 8.dp).height(104.dp)
+                    painterResource(R.drawable.waqt_lantern), null,
+                    Modifier.align(Alignment.TopEnd).padding(end = 6.dp).height(110.dp).aspectRatio(180f / 320f)
                 )
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -376,7 +385,7 @@ fun PrayerApp() {
                                 .clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.CalendarMonth, null, tint = White, modifier = Modifier.size(26.dp))
+                            Icon(painterResource(R.drawable.waqt_calendar), null, tint = White, modifier = Modifier.size(26.dp))
                         }
                         Column(Modifier.weight(1f).padding(start = 8.dp)) {
                             Text(hijriText(date), fontSize = 19.sp, color = White, fontWeight = FontWeight.SemiBold)
@@ -393,8 +402,8 @@ fun PrayerApp() {
                                 putExtra(Intent.EXTRA_TEXT, shareText)
                             }
                             context.startActivity(Intent.createChooser(intent, null))
-                        }) { Icon(Icons.Default.Share, null, tint = White, modifier = Modifier.size(25.dp)) }
-                        IconButton(onClick = { alarmsOpen = true }) { Icon(Icons.Default.Notifications, null, tint = White, modifier = Modifier.size(25.dp)) }
+                        }) { Icon(painterResource(R.drawable.waqt_share), null, tint = White, modifier = Modifier.size(25.dp)) }
+                        IconButton(onClick = { alarmsOpen = true }) { Icon(painterResource(R.drawable.waqt_bell), null, tint = White, modifier = Modifier.size(25.dp)) }
                     }
                     Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) {
                         CountdownRing(progress, seg.name, seg.running, remaining)
@@ -408,7 +417,7 @@ fun PrayerApp() {
                     ) {
                         Box {
                             Row(Modifier.clickable { picker = true }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.LocationOn, null, tint = White, modifier = Modifier.size(24.dp))
+                                Image(painterResource(R.drawable.waqt_map_pin), null, Modifier.size(24.dp))
                                 Text(selected.name, color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
                                 Text("⌄", color = White, fontSize = 18.sp, modifier = Modifier.padding(start = 7.dp))
                             }
@@ -423,11 +432,11 @@ fun PrayerApp() {
                         Spacer(Modifier.width(14.dp))
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Image(painterResource(R.drawable.ic_sun), null, Modifier.size(20.dp))
+                                Image(painterResource(R.drawable.waqt_sunrise), null, Modifier.size(20.dp))
                                 Text("সূর্যোদয়: ${fmt(prayers[0].end)}", fontSize = 14.5.sp, color = White, modifier = Modifier.padding(start = 7.dp))
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
-                                Image(painterResource(R.drawable.ic_sunset), null, Modifier.size(20.dp))
+                                Image(painterResource(R.drawable.waqt_maghrib), null, Modifier.size(20.dp))
                                 Text("সূর্যাস্ত: ${fmt(prayers[3].start)}", fontSize = 14.5.sp, color = White, modifier = Modifier.padding(start = 7.dp))
                             }
                         }
@@ -482,7 +491,7 @@ fun PrayerApp() {
                     Modifier.weight(1f).clickable { alarmsOpen = true }.padding(vertical = 9.dp),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Notifications, null, tint = White, modifier = Modifier.size(23.dp))
+                    Icon(painterResource(R.drawable.waqt_alarm), null, tint = White, modifier = Modifier.size(23.dp))
                     Spacer(Modifier.width(9.dp))
                     Text("অ্যালার্ম", color = White, fontSize = 18.sp)
                 }
@@ -491,11 +500,12 @@ fun PrayerApp() {
                     Modifier.weight(1f).clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true }.padding(vertical = 9.dp),
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.CalendarMonth, null, tint = White, modifier = Modifier.size(23.dp))
+                    Icon(painterResource(R.drawable.waqt_calendar), null, tint = White, modifier = Modifier.size(23.dp))
                     Spacer(Modifier.width(9.dp))
                     Text("ক্যালেন্ডার", color = White, fontSize = 18.sp)
                 }
             }
+        }
         }
 
         if (alarmsOpen) {
