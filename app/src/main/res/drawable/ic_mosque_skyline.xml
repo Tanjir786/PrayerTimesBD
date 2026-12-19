@@ -54,4 +54,22 @@
         android:fillColor="#02333A"
         android:fillAlpha="0.8"
         android:pathData="M304,84 L311,84 L311,46 L304,46 Z M301.5,46 C301.5,39 313.5,39 313.5,46 Z" />
+    <!-- Crescent finials -->
+    <path
+        android:fillColor="#0E5A50"
+        android:fillType="evenOdd"
+        android:pathData="M180,21 a5.5,5.5 0 1,0 0.01,0 Z M182.4,19.6 a4.4,4.4 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#0E5A50"
+        android:fillType="evenOdd"
+        android:pathData="M128,23 a4,4 0 1,0 0.01,0 Z M129.8,22 a3.2,3.2 0 1,0 0.01,0 Z" />
+    <path
+        android:fillColor="#0E5A50"
+        android:fillType="evenOdd"
+        android:pathData="M232,23 a4,4 0 1,0 0.01,0 Z M233.8,22 a3.2,3.2 0 1,0 0.01,0 Z" />
+    <!-- Lit windows -->
+    <path
+        android:fillColor="#E9B558"
+        android:fillAlpha="0.55"
+        android:pathData="M172,74 h3 v5 h-3 Z M186,74 h3 v5 h-3 Z M179,66 h2.6 v4.4 h-2.6 Z M86,76 h2.6 v4.4 h-2.6 Z M266,76 h2.6 v4.4 h-2.6 Z M27,78 h2.4 v4 h-2.4 Z M327,78 h2.4 v4 h-2.4 Z M126.6,60 h2.8 v4.6 h-2.8 Z M230.6,60 h2.8 v4.6 h-2.8 Z" />
 </vector>

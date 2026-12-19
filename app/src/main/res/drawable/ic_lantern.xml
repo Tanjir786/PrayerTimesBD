@@ -5,9 +5,10 @@
     android:viewportHeight="96">
     <!-- String -->
     <path
-        android:pathData="M30,0 L30,10"
+        android:pathData="M30,0 L30,28"
         android:strokeColor="#D9A441"
         android:strokeWidth="1.6" />
+    <group android:translateY="18">
     <!-- Top ring -->
     <path
         android:pathData="M30,13 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
@@ -47,4 +48,5 @@
         android:pathData="M30,61 L30,63.6"
         android:strokeColor="#D9A441"
         android:strokeWidth="1.6" />
+    </group>
 </vector>
