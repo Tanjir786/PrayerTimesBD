@@ -247,7 +247,12 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Full screen: hide the status bar; a swipe from the top brings it back briefly.
+        // Match the reference: immersive top edge, with Android gesture navigation visible.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.hide(WindowInsetsCompat.Type.statusBars())
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -336,176 +341,234 @@ fun PrayerApp() {
         typography = appTypography()
     ) {
         Box(Modifier.fillMaxSize().background(BgBrush)) {
-        Image(
-            painterResource(R.drawable.waqt_pattern), null,
-            Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.07f
-        )
-        Column(
-            Modifier.fillMaxSize().drawBehind {
-                // Emerald glow behind the countdown ring, like the reference.
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF0B897B).copy(alpha = 0.45f), Color.Transparent),
-                        center = Offset(size.width / 2, size.height * 0.30f),
-                        radius = size.width * 0.78f
-                    ),
-                    radius = size.width * 0.78f,
-                    center = Offset(size.width / 2, size.height * 0.30f)
-                )
-                // Double gold arcs sweeping in from the bottom corners.
-                drawCircle(color = Gold.copy(alpha = 0.28f), radius = size.width * 0.52f,
-                    center = Offset(0f, size.height), style = Stroke(width = 1.6.dp.toPx()))
-                drawCircle(color = Gold.copy(alpha = 0.28f), radius = size.width * 0.52f,
-                    center = Offset(size.width, size.height), style = Stroke(width = 1.6.dp.toPx()))
-                drawCircle(color = Gold.copy(alpha = 0.16f), radius = size.width * 0.44f,
-                    center = Offset(0f, size.height), style = Stroke(width = 1.2.dp.toPx()))
-                drawCircle(color = Gold.copy(alpha = 0.16f), radius = size.width * 0.44f,
-                    center = Offset(size.width, size.height), style = Stroke(width = 1.2.dp.toPx()))
-            }.statusBarsPadding().padding(top = 16.dp)
-        ) {
-            // Header + ring + location pill, over the mosque skyline and lanterns.
-            Box(Modifier.fillMaxWidth()) {
-                Image(
-                    painterResource(R.drawable.waqt_mosque_silhouette), null,
-                    Modifier.fillMaxWidth().aspectRatio(1200f / 420f).align(Alignment.BottomCenter),
-                    contentScale = ContentScale.FillWidth
-                )
-                Image(
-                    painterResource(R.drawable.waqt_lantern), null,
-                    Modifier.align(Alignment.TopStart).padding(start = 6.dp).height(110.dp).aspectRatio(180f / 320f)
-                )
-                Image(
-                    painterResource(R.drawable.waqt_lantern), null,
-                    Modifier.align(Alignment.TopEnd).padding(end = 6.dp).height(110.dp).aspectRatio(180f / 320f)
-                )
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painterResource(R.drawable.waqt_pattern), null,
+                Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.055f
+            )
+            Column(
+                Modifier.fillMaxSize()
+                    .drawBehind {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(Color(0xFF0B897B).copy(alpha = 0.38f), Color.Transparent),
+                                center = Offset(size.width / 2f, size.height * 0.29f),
+                                radius = size.width * 0.72f
+                            ),
+                            radius = size.width * 0.72f,
+                            center = Offset(size.width / 2f, size.height * 0.29f)
+                        )
+                        drawCircle(
+                            color = Gold.copy(alpha = 0.24f), radius = size.width * 0.55f,
+                            center = Offset(0f, size.height * 1.02f),
+                            style = Stroke(width = 1.5.dp.toPx())
+                        )
+                        drawCircle(
+                            color = Gold.copy(alpha = 0.24f), radius = size.width * 0.55f,
+                            center = Offset(size.width, size.height * 1.02f),
+                            style = Stroke(width = 1.5.dp.toPx())
+                        )
+                    }
+                    .padding(top = 12.dp, bottom = 5.dp)
+            ) {
+                // Header, countdown and location form one controlled-height hero section.
+                Box(Modifier.fillMaxWidth().weight(1.12f)) {
+                    Image(
+                        painterResource(R.drawable.waqt_mosque_silhouette), null,
+                        Modifier.fillMaxWidth().height(142.dp).align(Alignment.BottomCenter),
+                        contentScale = ContentScale.FillWidth, alpha = 0.72f
+                    )
+                    Image(
+                        painterResource(R.drawable.waqt_lantern), null,
+                        Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 72.dp)
+                            .height(86.dp).aspectRatio(180f / 320f),
+                        alpha = 0.92f
+                    )
+                    Image(
+                        painterResource(R.drawable.waqt_lantern), null,
+                        Modifier.align(Alignment.TopEnd).padding(end = 9.dp, top = 72.dp)
+                            .height(86.dp).aspectRatio(180f / 320f),
+                        alpha = 0.92f
+                    )
+                    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().height(58.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                Modifier.size(42.dp).clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        viewMonth = java.time.YearMonth.from(date)
+                                        calendarOpen = true
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(painterResource(R.drawable.waqt_calendar), null,
+                                    tint = White, modifier = Modifier.size(28.dp))
+                            }
+                            Column(Modifier.weight(1f).padding(start = 9.dp)) {
+                                Text(hijriText(date), fontSize = 19.sp, color = White,
+                                    fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                Text(gregorianText(date), fontSize = 16.sp,
+                                    color = White.copy(alpha = 0.88f), maxLines = 1, softWrap = false)
+                            }
+                            IconButton(onClick = {
+                                val shareText = buildString {
+                                    appendLine("নামাজের সময় — ${selected.name}")
+                                    appendLine("${hijriText(date)} | ${gregorianText(date)}")
+                                    prayers.forEach { appendLine("${it.name}: ${fmt(it.start)}") }
+                                }
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareText)
+                                }
+                                context.startActivity(Intent.createChooser(intent, null))
+                            }) {
+                                Icon(painterResource(R.drawable.waqt_share), null,
+                                    tint = White, modifier = Modifier.size(27.dp))
+                            }
+                            IconButton(onClick = { alarmsOpen = true }) {
+                                Icon(painterResource(R.drawable.waqt_bell), null,
+                                    tint = White, modifier = Modifier.size(27.dp))
+                            }
+                        }
                         Box(
-                            Modifier.size(40.dp)
-                                .clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true },
+                            Modifier.fillMaxWidth().weight(1f),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(painterResource(R.drawable.waqt_calendar), null, tint = White, modifier = Modifier.size(26.dp))
+                            CountdownRing(progress, seg.name, seg.running, remaining)
                         }
-                        Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                            Text(hijriText(date), fontSize = 19.sp, color = White, fontWeight = FontWeight.SemiBold)
-                            Text(gregorianText(date), fontSize = 15.sp, color = White.copy(alpha = 0.85f))
-                        }
-                        IconButton(onClick = {
-                            val shareText = buildString {
-                                appendLine("নামাজের সময় — ${selected.name}")
-                                appendLine("${hijriText(date)} | ${gregorianText(date)}")
-                                prayers.forEach { appendLine("${it.name}: ${fmt(it.start)}") }
+                        Row(
+                            Modifier.fillMaxWidth().height(58.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(Pill.copy(alpha = 0.72f))
+                                .border(1.dp, White.copy(alpha = 0.16f), RoundedCornerShape(50))
+                                .padding(horizontal = 15.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.weight(0.92f)) {
+                                Row(
+                                    Modifier.fillMaxWidth().clickable { picker = true },
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Image(painterResource(R.drawable.waqt_map_pin), null, Modifier.size(25.dp))
+                                    Text(selected.name, color = White, fontSize = 17.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(start = 6.dp),
+                                        maxLines = 1, softWrap = false)
+                                    Text("⌄", color = White, fontSize = 19.sp,
+                                        modifier = Modifier.padding(start = 5.dp))
+                                }
+                                DropdownMenu(
+                                    expanded = picker, onDismissRequest = { picker = false },
+                                    modifier = Modifier.heightIn(max = 440.dp).background(Panel)
+                                ) {
+                                    districts.sortedBy { it.name }.forEach { d ->
+                                        DropdownMenuItem(
+                                            text = { Text(d.name, color = White) },
+                                            onClick = { selected = d; picker = false }
+                                        )
+                                    }
+                                }
                             }
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                            }
-                            context.startActivity(Intent.createChooser(intent, null))
-                        }) { Icon(painterResource(R.drawable.waqt_share), null, tint = White, modifier = Modifier.size(25.dp)) }
-                        IconButton(onClick = { alarmsOpen = true }) { Icon(painterResource(R.drawable.waqt_bell), null, tint = White, modifier = Modifier.size(25.dp)) }
-                    }
-                    Box(Modifier.fillMaxWidth().padding(top = 2.dp), contentAlignment = Alignment.Center) {
-                        CountdownRing(progress, seg.name, seg.running, remaining)
-                    }
-                    // Location + sunrise/sunset pill.
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Pill.copy(alpha = 0.55f))
-                            .border(1.dp, White.copy(alpha = 0.14f), RoundedCornerShape(50))
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box {
-                            Row(Modifier.clickable { picker = true }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Image(painterResource(R.drawable.waqt_map_pin), null, Modifier.size(24.dp))
-                                Text(selected.name, color = White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
-                                Text("⌄", color = White, fontSize = 18.sp, modifier = Modifier.padding(start = 7.dp))
-                            }
-                            DropdownMenu(expanded = picker, onDismissRequest = { picker = false }, modifier = Modifier.heightIn(max = 440.dp).background(Panel)) {
-                                districts.sortedBy { it.name }.forEach { d ->
-                                    DropdownMenuItem(text = { Text(d.name, color = White) }, onClick = { selected = d; picker = false })
+                            Box(Modifier.width(1.dp).height(40.dp).background(White.copy(alpha = 0.24f)))
+                            Column(Modifier.weight(1.08f).padding(start = 12.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Image(painterResource(R.drawable.waqt_sunrise), null, Modifier.size(19.dp))
+                                    Text("সূর্যোদয়: ${fmt(prayers[0].end)}", fontSize = 14.sp,
+                                        color = White, modifier = Modifier.padding(start = 6.dp),
+                                        maxLines = 1, softWrap = false)
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(top = 2.dp)
+                                ) {
+                                    Image(painterResource(R.drawable.waqt_maghrib), null, Modifier.size(19.dp))
+                                    Text("সূর্যাস্ত: ${fmt(prayers[3].start)}", fontSize = 14.sp,
+                                        color = White, modifier = Modifier.padding(start = 6.dp),
+                                        maxLines = 1, softWrap = false)
                                 }
                             }
                         }
-                        Spacer(Modifier.weight(1f))
-                        Box(Modifier.width(1.dp).height(40.dp).background(White.copy(alpha = 0.18f)))
-                        Spacer(Modifier.width(14.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Image(painterResource(R.drawable.waqt_sunrise), null, Modifier.size(20.dp))
-                                Text("সূর্যোদয়: ${fmt(prayers[0].end)}", fontSize = 14.5.sp, color = White, modifier = Modifier.padding(start = 7.dp))
+                    }
+                }
+
+                // Compact five-row panel. Each row receives the same available height.
+                Column(
+                    Modifier.weight(1.02f).fillMaxWidth()
+                        .padding(horizontal = 8.dp).padding(top = 10.dp)
+                        .clip(RoundedCornerShape(27.dp))
+                        .background(Card.copy(alpha = 0.78f))
+                        .border(1.dp, White.copy(alpha = 0.13f), RoundedCornerShape(27.dp))
+                ) {
+                    Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 7.dp)) {
+                        prayers.forEachIndexed { index, p ->
+                            val active = p.name == activeName
+                            Row(
+                                Modifier.fillMaxWidth().weight(1f)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .then(if (active) Modifier.background(ActiveBrush) else Modifier)
+                                    .clickable { toggleAlarm(p) }
+                                    .padding(start = 12.dp, end = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(painterResource(phaseIcon(p.name)), null, Modifier.size(34.dp))
+                                Text(
+                                    p.name, Modifier.weight(1f).padding(start = 12.dp),
+                                    fontSize = 20.sp, maxLines = 1, softWrap = false,
+                                    color = if (active) White else White.copy(alpha = 0.94f),
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
+                                )
+                                Text(
+                                    "${fmt(p.start)} – ${fmt(p.end)}",
+                                    modifier = Modifier.width(137.dp), fontSize = 15.sp,
+                                    maxLines = 1, softWrap = false, textAlign = TextAlign.End,
+                                    color = if (active) White else White.copy(alpha = 0.92f)
+                                )
+                                Spacer(Modifier.width(9.dp))
+                                BellToggle(on = p.name in alarms, size = 36.dp) { toggleAlarm(p) }
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
-                                Image(painterResource(R.drawable.waqt_maghrib), null, Modifier.size(20.dp))
-                                Text("সূর্যাস্ত: ${fmt(prayers[3].start)}", fontSize = 14.5.sp, color = White, modifier = Modifier.padding(start = 7.dp))
+                            if (index < prayers.lastIndex) {
+                                HorizontalDivider(
+                                    color = White.copy(alpha = 0.09f), thickness = 1.dp,
+                                    modifier = Modifier.padding(start = 17.dp, end = 16.dp)
+                                )
                             }
                         }
                     }
                 }
-            }
-            // Prayer list card.
-            Column(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp)
-                    .clip(RoundedCornerShape(26.dp)).background(Card.copy(alpha = 0.72f))
-                    .border(1.dp, White.copy(alpha = 0.10f), RoundedCornerShape(26.dp))
-            ) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp)) {
-                    prayers.forEachIndexed { index, p ->
-                        val active = p.name == activeName
-                        Row(
-                            Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(18.dp))
-                                .then(if (active) Modifier.background(ActiveBrush) else Modifier)
-                                .clickable { toggleAlarm(p) }
-                                .padding(start = 12.dp, end = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Image(painterResource(phaseIcon(p.name)), null, Modifier.size(30.dp))
-                            Text(
-                                p.name, Modifier.weight(1f).padding(start = 12.dp), fontSize = 19.sp, maxLines = 1, softWrap = false,
-                                color = if (active) White else White.copy(alpha = 0.92f),
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
-                            )
-                            Column(Modifier.width(150.dp), horizontalAlignment = Alignment.End) {
-                                Text("${fmt(p.start)} – ${fmt(p.end)}", fontSize = 15.sp, maxLines = 1, softWrap = false, color = if (active) White else White.copy(alpha = 0.92f))
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            BellToggle(on = p.name in alarms) { toggleAlarm(p) }
-                        }
-                        if (!active && index < prayers.lastIndex) {
-                            HorizontalDivider(
-                                color = White.copy(alpha = 0.08f), thickness = 1.dp,
-                                modifier = Modifier.padding(start = 16.dp, end = 16.dp)
-                            )
-                        }
+
+                // Bottom pill sits above, not underneath, the Android gesture indicator.
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                        .padding(top = 10.dp, bottom = 3.dp).navigationBarsPadding()
+                        .height(56.dp).clip(RoundedCornerShape(50))
+                        .background(Pill.copy(alpha = 0.78f))
+                        .border(1.dp, White.copy(alpha = 0.16f), RoundedCornerShape(50))
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        Modifier.weight(1f).fillMaxHeight().clickable { alarmsOpen = true },
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(painterResource(R.drawable.waqt_alarm), null, tint = White, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(9.dp))
+                        Text("অ্যালার্ম", color = White, fontSize = 18.sp)
+                    }
+                    Box(Modifier.width(1.dp).height(34.dp).background(White.copy(alpha = 0.22f)))
+                    Row(
+                        Modifier.weight(1f).fillMaxHeight().clickable {
+                            viewMonth = java.time.YearMonth.from(date)
+                            calendarOpen = true
+                        },
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(painterResource(R.drawable.waqt_calendar), null, tint = White, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(9.dp))
+                        Text("ক্যালেন্ডার", color = White, fontSize = 18.sp)
                     }
                 }
             }
-            // Bottom floating pill: alarms | calendar.
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).navigationBarsPadding()
-                    .clip(RoundedCornerShape(50)).background(Pill.copy(alpha = 0.55f))
-                    .border(1.dp, White.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    Modifier.weight(1f).clickable { alarmsOpen = true }.padding(vertical = 9.dp),
-                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(painterResource(R.drawable.waqt_alarm), null, tint = White, modifier = Modifier.size(23.dp))
-                    Spacer(Modifier.width(9.dp))
-                    Text("অ্যালার্ম", color = White, fontSize = 18.sp)
-                }
-                Box(Modifier.width(1.dp).height(34.dp).background(White.copy(alpha = 0.18f)))
-                Row(
-                    Modifier.weight(1f).clickable { viewMonth = java.time.YearMonth.from(date); calendarOpen = true }.padding(vertical = 9.dp),
-                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(painterResource(R.drawable.waqt_calendar), null, tint = White, modifier = Modifier.size(23.dp))
-                    Spacer(Modifier.width(9.dp))
-                    Text("ক্যালেন্ডার", color = White, fontSize = 18.sp)
-                }
-            }
-        }
         }
 
         if (alarmsOpen) {
