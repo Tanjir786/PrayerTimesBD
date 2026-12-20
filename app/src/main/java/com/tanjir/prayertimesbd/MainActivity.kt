@@ -46,7 +46,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
@@ -160,7 +159,7 @@ fun calculate(d: District, date: LocalDate): List<Prayer> {
     val dhuhr = noon + 3.0
     return listOf(
         Prayer("ফজর", timeFromMinutes(fajr), timeFromMinutes(sunrise)),
-        Prayer("যুহর", timeFromMinutes(dhuhr), timeFromMinutes(asrHanafi)),
+        Prayer("যোহর", timeFromMinutes(dhuhr), timeFromMinutes(asrHanafi)),
         Prayer("আসর", timeFromMinutes(asrHanafi), timeFromMinutes(sunset)),
         Prayer("মাগরিব", timeFromMinutes(sunset), timeFromMinutes(isha)),
         Prayer("ইশা", timeFromMinutes(isha), timeFromMinutes(fajr + 1440.0))
@@ -195,7 +194,7 @@ private fun gregorianText(d: LocalDate): String =
     "${bnDigits(d.dayOfMonth.toString())} ${bnMonths[d.monthValue - 1]}, ${bnDigits(d.year.toString())}"
 
 private fun phaseIcon(name: String): Int = when (name) {
-    "যুহর" -> R.drawable.waqt_dhuhr
+    "যোহর" -> R.drawable.waqt_dhuhr
     "আসর" -> R.drawable.waqt_asr
     "মাগরিব" -> R.drawable.waqt_maghrib
     "ইশা" -> R.drawable.waqt_isha
@@ -244,17 +243,49 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
     }
 }
 
+@Composable
+private fun AwwalApp() {
+    var showSplash by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        delay(1200)
+        showSplash = false
+    }
+
+    if (showSplash) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xFF003F3D)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(R.drawable.awwal_brand_logo),
+                contentDescription = "AWWAL logo",
+                modifier = Modifier
+                    .fillMaxWidth(0.72f)
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(18)),
+                contentScale = ContentScale.Crop
+            )
+        }
+    } else {
+        PrayerApp()
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Keep the Android status bar area available; Compose applies its safe inset.
+        // Immersive content: hide the status bar while retaining the gesture/navigation area.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = android.graphics.Color.TRANSPARENT
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.isAppearanceLightStatusBars = false
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.hide(WindowInsetsCompat.Type.statusBars())
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.isAppearanceLightNavigationBars = false
-        setContent { PrayerApp() }
+        setContent { AwwalApp() }
     }
 }
 
@@ -347,7 +378,6 @@ fun PrayerApp() {
             )
             Column(
                 Modifier.fillMaxSize()
-                    .statusBarsPadding()
                     .padding(top = 5.dp)
             ) {
                 // Header, countdown and location panel use the same proportions as the approved design.

@@ -1,3 +1,9 @@
+# AWWAL (আওয়াল)
+
+A native Android prayer-times application built with Kotlin and Jetpack Compose.
+
+Brand name: **AWWAL**. The app launcher label is AWWAL. Prayer names use the Bengali spelling **যোহর**.
+
 # Prayer Times BD (Android Studio starter)
 
 A Bengali-first Android prayer-time app inspired by the supplied reference screenshot. It includes a district selector for Bangladesh, a live countdown to the end of the current waqt, sunrise/sunset, daily prayer rows, and per-prayer alarms.

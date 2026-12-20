@@ -96,7 +96,7 @@ class BootReceiver : BroadcastReceiver() {
 
 private fun genitive(name: String): String = when (name) {
     "ফজর" -> "ফজরের"
-    "যুহর" -> "যুহরের"
+    "যোহর" -> "যোহরের"
     "আসর" -> "আসরের"
     "মাগরিব" -> "মাগরিবের"
     "ইশা" -> "ইশার"
