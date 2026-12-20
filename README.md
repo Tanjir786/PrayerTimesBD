@@ -35,3 +35,5 @@ A Bengali-first Android prayer-time app inspired by the supplied reference scree
 - Adaptive launcher icon now uses the approved AWWAL emblem artwork (without tiny wordmark text).
 - Full approved AWWAL logo is retained as `drawable-nodpi/awwal_brand_logo.png`.
 - Existing prayer-time calculations, alarms, calendar, and location-selection code are retained from the prior project.
+
+<!-- build retrigger 2026-12-21 -->
