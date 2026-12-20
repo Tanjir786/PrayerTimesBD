@@ -49,6 +49,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -243,39 +244,9 @@ private fun CountdownRing(progress: Float, segName: String, running: Boolean, re
     }
 }
 
-@Composable
-private fun AwwalApp() {
-    var showSplash by remember { mutableStateOf(true) }
-
-    LaunchedEffect(Unit) {
-        delay(1200)
-        showSplash = false
-    }
-
-    if (showSplash) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color(0xFF003F3D)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.awwal_brand_logo),
-                contentDescription = "AWWAL logo",
-                modifier = Modifier
-                    .fillMaxWidth(0.72f)
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(18)),
-                contentScale = ContentScale.Crop
-            )
-        }
-    } else {
-        PrayerApp()
-    }
-}
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         // Immersive content: hide the status bar while retaining the gesture/navigation area.
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -285,7 +256,7 @@ class MainActivity : ComponentActivity() {
         controller.hide(WindowInsetsCompat.Type.statusBars())
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.isAppearanceLightNavigationBars = false
-        setContent { AwwalApp() }
+        setContent { PrayerApp() }
     }
 }
 

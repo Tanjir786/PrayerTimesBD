@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Awwal" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#002C30</item>
+        <item name="android:navigationBarColor">#002C30</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="Theme.Awwal.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#002C30</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/awwal_splash_logo</item>
+        <item name="windowSplashScreenIconBackgroundColor">#003F3D</item>
+        <item name="postSplashScreenTheme">@style/Theme.Awwal</item>
+    </style>
+</resources>

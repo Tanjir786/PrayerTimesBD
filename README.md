@@ -28,3 +28,10 @@ A Bengali-first Android prayer-time app inspired by the supplied reference scree
 - District-center coordinates are approximate and should be verified before publishing.
 - Hijri dates come from `java.time.chrono.HijrahDate` (Umm al-Qura); confirm against a vetted Hijri calendar source before release.
 - For a public release, add calculation-method settings, manual minute offsets, location permission/GPS, offline tests, accessibility, and verification against Bangladesh Islamic Foundation timetables.
+
+
+## AWWAL brand update (v1.3)
+- App label and Android splash screen use the AWWAL identity.
+- Adaptive launcher icon now uses the approved AWWAL emblem artwork (without tiny wordmark text).
+- Full approved AWWAL logo is retained as `drawable-nodpi/awwal_brand_logo.png`.
+- Existing prayer-time calculations, alarms, calendar, and location-selection code are retained from the prior project.
